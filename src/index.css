@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+body {
+  margin: 0;
+  background: #f8f7fc;
+  color: #242033;
+  font-family: Poppins, sans-serif;
+}
+main { max-width: 420px; margin: 0 auto; padding: 24px; }
+h2 span { color: #7047eb; }
+.card {
+  background: #7047eb;
+  color: white;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.badge { float: right; font-size: 12px; margin: 0; }
+button {
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 15px;
+  background: #7047eb;
+  color: white;
+  font: 600 15px Poppins, sans-serif;
+}
+button:disabled { opacity: 0.5; }
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #e3deed;
+  border-radius: 14px;
+  font: 15px Poppins, sans-serif;
+}
+.ticket { text-align: center; }
+.ticket h1 { font-size: 48px; margin: 0; }
