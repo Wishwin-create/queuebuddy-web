@@ -3,13 +3,8 @@ import { useParams } from 'react-router-dom'
 import { signInAnonymously } from 'firebase/auth'
 import { doc, getDoc, onSnapshot } from 'firebase/firestore'
 import { auth, db } from '../firebase'
+import { Brand, Footer } from '../ui'
 import Queue from './Queue'
-
-const time = (m) =>
-  new Date(2000, 0, 1, 0, m).toLocaleTimeString([], {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
 
 export default function Business() {
   const { slug } = useParams()
@@ -25,8 +20,8 @@ export default function Business() {
       if (!auth.currentUser) await signInAnonymously(auth)
 
       const link = await getDoc(doc(db, 'slugs', slug))
-      if (!link.exists()) return setError('We could not find that business.')
       if (cancelled) return
+      if (!link.exists()) return setError('We could not find that business.')
 
       stop = onSnapshot(
         doc(db, 'businesses', link.data().businessId),
@@ -42,25 +37,24 @@ export default function Business() {
     }
   }, [slug])
 
-  if (error) return <main>{error}</main>
-  if (!business) return <main>Loading...</main>
-
   return (
-    <main>
-      <h2>
-        Queue<span>Buddy.</span>
-      </h2>
-      <h1>You’re in the right place.</h1>
-      <section className="card">
-        <p className="badge">{business.isOpen ? '● Open now' : '● Paused'}</p>
-        <h3>{business.name}</h3>
-        <p>{business.category}</p>
-        <p>{business.address}</p>
-        <p>
-          {time(business.opensAt)} – {time(business.closesAt)}
-        </p>
-      </section>
-      <Queue id={business.id} business={business} />
+    <main className="app-frame queue-page">
+      <Brand back />
+      {business && (
+        <div className="queue-page-label">
+          <span>{business.name}</span>
+        </div>
+      )}
+      <div className="screen-content">
+        {error ? (
+          <p className="under-button">{error}</p>
+        ) : business ? (
+          <Queue id={business.id} business={business} />
+        ) : (
+          <p className="under-button">Getting your queue ready…</p>
+        )}
+      </div>
+      <Footer />
     </main>
   )
 }
