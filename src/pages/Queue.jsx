@@ -4,6 +4,8 @@ import {
   runTransaction, serverTimestamp, updateDoc,
 } from 'firebase/firestore'
 import { auth, db } from '../firebase'
+import BusinessDetails from './BusinessDetails'
+import { ticketNumber } from '../ui'
 
 export default function Queue({ id, business }) {
   const uid = auth.currentUser.uid
@@ -93,24 +95,31 @@ export default function Queue({ id, business }) {
     )
   }
 
+  const serving = ticketNumber(active.find((t) => t.status === 'called')?.number)
+
   return (
     <>
       {mine?.status === 'served' && <p>Thanks for your visit!</p>}
       {mine?.status === 'skipped' && <p>Your ticket was skipped. You can rejoin.</p>}
       {mine?.status === 'removed' && <p>Your ticket was removed.</p>}
-      <p>{ahead} people waiting · about {wait} min</p>
-      {form && business.isOpen ? (
+      <BusinessDetails
+        business={business}
+        ahead={ahead}
+        wait={wait}
+        serving={serving}
+        onJoin={() => setForm(true)}
+      />
+      {form && business.isOpen && (
         <form onSubmit={join}>
           <input name="name" placeholder="Your name" maxLength="50" required />
           <input name="phone" type="tel" placeholder="Phone number" maxLength="20" required />
-          <button disabled={busy}>{busy ? 'Joining...' : 'Join queue →'}</button>
+          <button className="primary-button" disabled={busy}>
+            {busy ? 'Joining...' : 'Confirm'}
+          </button>
         </form>
-      ) : (
-        <button disabled={!business.isOpen} onClick={() => setForm(true)}>
-          Join queue →
-        </button>
       )}
       {error && <p>{error}</p>}
     </>
   )
+
 }
