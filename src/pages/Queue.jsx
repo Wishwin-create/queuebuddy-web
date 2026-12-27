@@ -6,6 +6,7 @@ import {
 import { auth, db } from '../firebase'
 import BusinessDetails from './BusinessDetails'
 import { ticketNumber } from '../ui'
+import JoinSheet from './JoinSheet'
 
 export default function Queue({ id, business }) {
   const uid = auth.currentUser.uid
@@ -35,6 +36,7 @@ export default function Queue({ id, business }) {
     setError('')
     try {
       await action()
+      setForm(false)   // ← the new line
     } catch (e) {
       setError(e.message)
     }
@@ -109,14 +111,16 @@ export default function Queue({ id, business }) {
         serving={serving}
         onJoin={() => setForm(true)}
       />
-      {form && business.isOpen && (
-        <form onSubmit={join}>
-          <input name="name" placeholder="Your name" maxLength="50" required />
-          <input name="phone" type="tel" placeholder="Phone number" maxLength="20" required />
-          <button className="primary-button" disabled={busy}>
-            {busy ? 'Joining...' : 'Confirm'}
-          </button>
-        </form>
+            {form && business.isOpen && (
+        <JoinSheet
+          business={business}
+          ahead={ahead}
+          wait={wait}
+          busy={busy}
+          error={error}
+          onSubmit={join}
+          onClose={() => setForm(false)}
+        />
       )}
       {error && <p>{error}</p>}
     </>
