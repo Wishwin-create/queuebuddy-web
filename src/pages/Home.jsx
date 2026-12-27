@@ -1,6 +1,6 @@
 import { ScanLine, Ticket, BellRing, ShieldCheck, QrCode, Sparkles } from 'lucide-react'
 import { Brand, Footer } from '../ui'
-
+import BusinessList from './BusinessList'
 const steps = [
   [ScanLine, 'Scan', 'Open the QR link'],
   [Ticket, 'Join', 'Save your spot'],
@@ -48,7 +48,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-
+            <BusinessList />
       <section className="how-it-works">
         <h2>A little scan. A lot of freedom.</h2>
         <div className="steps">
