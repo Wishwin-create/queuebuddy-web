@@ -7,6 +7,7 @@ import { auth, db } from '../firebase'
 import BusinessDetails from './BusinessDetails'
 import { ticketNumber } from '../ui'
 import JoinSheet from './JoinSheet'
+import TicketScreen from './TicketScreen'
 
 export default function Queue({ id, business }) {
   const uid = auth.currentUser.uid
@@ -65,7 +66,6 @@ export default function Queue({ id, business }) {
   }
 
   const cancel = () =>
-    window.confirm('Leave the queue?') &&
     run(() =>
       updateDoc(doc(db, 'businesses', id, 'tickets', uid), {
         status: 'cancelled',
@@ -77,28 +77,24 @@ export default function Queue({ id, business }) {
   const waiting = active.filter((t) => t.status === 'waiting')
   const ahead = waiting.filter((t) => !inQueue || t.number < mine.number).length
   const wait = Math.ceil((ahead * business.serviceMins) / business.staff)
+  const serving = ticketNumber(active.find((t) => t.status === 'called')?.number)
 
   if (inQueue) {
     return (
       <>
-        <section className="card ticket">
-          <p>Your queue ticket</p>
-          <h1>A{String(mine.number).padStart(3, '0')}</h1>
-          {mine.status === 'called' ? (
-            <h3>It’s your turn now!</h3>
-          ) : (
-            <p>{ahead} people ahead · about {wait} min</p>
-          )}
-        </section>
-        {mine.status === 'waiting' && ahead <= 2 && <p>Almost your turn.</p>}
-        <button disabled={busy} onClick={cancel}>Cancel queue</button>
-        {error && <p>{error}</p>}
+        <TicketScreen
+          business={business}
+          mine={mine}
+          ahead={ahead}
+          wait={wait}
+          serving={serving}
+          busy={busy}
+          onCancel={cancel}
+        />
+        {error && <p className="under-button">{error}</p>}
       </>
     )
   }
-
-  const serving = ticketNumber(active.find((t) => t.status === 'called')?.number)
-
   return (
     <>
       {mine?.status === 'served' && <p>Thanks for your visit!</p>}
