@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { BellRing, Users, Clock3 } from 'lucide-react'
 import { ticketNumber } from '../ui'
 
-function notify() {
+export function notify() {
   try {
     navigator.vibrate?.([160, 90, 160])
     const audio = new AudioContext()

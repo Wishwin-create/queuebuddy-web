@@ -8,6 +8,8 @@ import BusinessDetails from './BusinessDetails'
 import { ticketNumber } from '../ui'
 import JoinSheet from './JoinSheet'
 import TicketScreen from './TicketScreen'
+import CalledScreen from './CalledScreen'
+import { Served, Skipped, Closed } from './EndScreens'
 
 export default function Queue({ id, business }) {
   const uid = auth.currentUser.uid
@@ -16,6 +18,7 @@ export default function Queue({ id, business }) {
   const [form, setForm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+    const [dismissed, setDismissed] = useState(() => localStorage.getItem(`done:${id}`))
 
   useEffect(() => {
     const tickets = collection(db, 'businesses', id, 'tickets')
@@ -79,47 +82,45 @@ export default function Queue({ id, business }) {
   const wait = Math.ceil((ahead * business.serviceMins) / business.staff)
   const serving = ticketNumber(active.find((t) => t.status === 'called')?.number)
 
-  if (inQueue) {
-    return (
-      <>
-        <TicketScreen
-          business={business}
-          mine={mine}
-          ahead={ahead}
-          wait={wait}
-          serving={serving}
-          busy={busy}
-          onCancel={cancel}
-        />
-        {error && <p className="under-button">{error}</p>}
-      </>
+    function done() {
+    localStorage.setItem(`done:${id}`, String(mine.number))
+    setDismissed(String(mine.number))
+  }
+
+  const finished = mine && String(mine.number) !== dismissed
+  let screen
+
+  if (inQueue && mine.status === 'called') {
+    screen = <CalledScreen business={business} mine={mine} busy={busy} onCancel={cancel} />
+  } else if (inQueue) {
+    screen = (
+      <TicketScreen business={business} mine={mine} ahead={ahead} wait={wait}
+        serving={serving} busy={busy} onCancel={cancel} />
+    )
+  } else if (finished && mine.status === 'served') {
+    screen = <Served business={business} mine={mine} onDone={done} />
+  } else if (finished && ['skipped', 'removed'].includes(mine.status)) {
+    screen = (
+      <Skipped removed={mine.status === 'removed'} isOpen={business.isOpen}
+        onRejoin={() => { done(); setForm(true) }} onClose={done} />
+    )
+  } else if (!business.isOpen) {
+    screen = <Closed />
+  } else {
+    screen = (
+      <BusinessDetails business={business} ahead={ahead} wait={wait}
+        serving={serving} onJoin={() => setForm(true)} />
     )
   }
+
   return (
     <>
-      {mine?.status === 'served' && <p>Thanks for your visit!</p>}
-      {mine?.status === 'skipped' && <p>Your ticket was skipped. You can rejoin.</p>}
-      {mine?.status === 'removed' && <p>Your ticket was removed.</p>}
-      <BusinessDetails
-        business={business}
-        ahead={ahead}
-        wait={wait}
-        serving={serving}
-        onJoin={() => setForm(true)}
-      />
-            {form && business.isOpen && (
-        <JoinSheet
-          business={business}
-          ahead={ahead}
-          wait={wait}
-          busy={busy}
-          error={error}
-          onSubmit={join}
-          onClose={() => setForm(false)}
-        />
+      {screen}
+      {form && !inQueue && business.isOpen && (
+        <JoinSheet business={business} ahead={ahead} wait={wait} busy={busy}
+          error={error} onSubmit={join} onClose={() => setForm(false)} />
       )}
-      {error && <p>{error}</p>}
+      {error && <p className="under-button">{error}</p>}
     </>
   )
-
 }
