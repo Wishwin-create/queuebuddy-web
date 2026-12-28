@@ -6,10 +6,26 @@ import { auth, db } from '../firebase'
 import { Brand, Footer } from '../ui'
 import Queue from './Queue'
 
+// Minutes since midnight in Sri Lanka (UTC+5:30)
+export function isAccepting(b) {
+  const now = (Math.floor(Date.now() / 60000) + 330) % 1440
+  const inHours =
+    b.opensAt < b.closesAt
+      ? now >= b.opensAt && now < b.closesAt
+      : b.opensAt > b.closesAt && (now >= b.opensAt || now < b.closesAt)
+  return b.isOpen && inHours
+}
+
 export default function Business() {
   const { slug } = useParams()
   const [business, setBusiness] = useState(null)
   const [error, setError] = useState('')
+  const [, setTick] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => setTick((t) => t + 1), 30000)
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     let stop = () => {}
@@ -49,7 +65,7 @@ export default function Business() {
         {error ? (
           <p className="under-button">{error}</p>
         ) : business ? (
-          <Queue id={business.id} business={business} />
+      <Queue id={business.id} business={{ ...business, isOpen: isAccepting(business) }} />
         ) : (
           <p className="under-button">Getting your queue ready…</p>
         )}

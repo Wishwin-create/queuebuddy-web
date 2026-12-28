@@ -4,6 +4,7 @@ import { signInAnonymously } from 'firebase/auth'
 import { collection, limit, onSnapshot, query, where } from 'firebase/firestore'
 import { ChevronRight, Scissors, Sparkles } from 'lucide-react'
 import { auth, db } from '../firebase'
+import { isAccepting } from './Business'
 
 function BusinessCard({ business }) {
   const [waiting, setWaiting] = useState(0)
@@ -36,7 +37,7 @@ function BusinessCard({ business }) {
       <div className="business-card-bottom">
         <span className="open-badge">
           <span />
-          {business.isOpen ? 'Open now' : 'Paused'}
+      {isAccepting(business) ? 'Open now' : 'Closed'}
         </span>
         <div>
           {waiting} waiting · <b>~{wait} min</b>
